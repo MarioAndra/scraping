@@ -1,0 +1,6 @@
+selenium
+webdriver-manager
+python-dotenv
+psycopg2-binary==2.9.9
+pandas==2.1.1
+undetected-chromedriver==3.5.3
