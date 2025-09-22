@@ -98,11 +98,11 @@ def find_target_website(driver, target_website, search_engine):
             href = link.get_attribute("href")
             if href and target_website in href:
                 # نتأكد ما نكرر نفس الرابط
-                if not any(url == href for _, url in target_links):
-                    target_links.append((link, href))
+                if not any(url == href for url in target_links):
+                    target_links.append(href)
                     print(f"Found target website: {href}")
 
-        # حاول تروح للصفحة التالية
+        
         try:
             if search_engine == 'yahoo':
                 next_button = driver.find_element(By.XPATH, "//a[span[text()='次へ']]")
@@ -124,18 +124,9 @@ def find_target_website(driver, target_website, search_engine):
     return target_links
 
 # Visit website (scroll + wait for data load)
-def visit_website(driver, link_element, url, search_id):
+def visit_website(driver, url, search_id):
     try:
-        # Try to make element clickable first
-        WebDriverWait(driver, 10).until(
-            EC.element_to_be_clickable((By.XPATH, f"//a[@href='{url}']"))
-        )
-        
-        # Try JavaScript click if normal click fails
-        try:
-            link_element.click()
-        except (ElementClickInterceptedException, StaleElementReferenceException):
-            driver.execute_script("arguments[0].click();", link_element)
+        driver.get(url)
         
         start_time = time.time()
 
@@ -170,11 +161,6 @@ def visit_website(driver, link_element, url, search_id):
         time.sleep(3)
         return True
 
-    except ElementClickInterceptedException as e:
-        error_details = "Element was intercepted by another element"
-        log_visit(search_id, url, "failed", 0, "click_intercepted", error_details)
-        print(f"Failed to click {url}: {error_details}")
-        return False
     except TimeoutException as e:
         error_details = "Page load timeout"
         log_visit(search_id, url, "failed", 0, "timeout", error_details)
@@ -217,8 +203,8 @@ def run_scraper():
                 continue
 
             # visit all found links
-            for link_element, url in target_links:
-                success = visit_website(driver, link_element, url, search_id)
+            for url in target_links:
+                success = visit_website(driver, url, search_id)
                 if success:
                     successful_visits += 1
 
